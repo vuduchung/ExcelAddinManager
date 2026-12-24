@@ -136,7 +136,13 @@ public sealed class MainForm : Form
         }
     }
 
-    private AddinEntry? Selected() => _grid.CurrentRow?.DataBoundItem as AddinEntry;
+    private AddinEntry? Selected()
+    {
+        // The grid is bound to display-only copies; resolve the selected row
+        // back to the real entry so toggle/remove operations persist correctly.
+        int index = _grid.CurrentRow?.Index ?? -1;
+        return index >= 0 && index < _entries.Count ? _entries[index] : null;
+    }
 
     private void ToggleSelected()
     {
