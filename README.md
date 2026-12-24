@@ -39,14 +39,3 @@ File EXE nằm trong `ExcelAddinManager\bin\Release\net8.0-windows\win-x64\publi
 
 Script sẽ tự restore và publish bản Windows x64 self-contained. Máy build cần kết nối Internet lần đầu để tải các gói NuGet. Nếu lỗi, giữ cửa sổ lại và gửi ảnh thông báo lỗi để xử lý.
 
-
-## Chọn icon cho EXE khi build
-Khi chạy `build-local.bat`, hộp thoại chọn file `.ico` sẽ xuất hiện. Chọn ảnh PNG để gắn vào EXE; ảnh được thu phóng vừa khung vuông 256×256, giữ nền trong suốt và tự chuyển thành ICO. Bấm Cancel để dùng icon mặc định.
-
-
-## Dùng PNG làm icon EXE
-Khi chạy `build-local.bat`, chọn ảnh `.png`. Script sẽ tự chuyển ảnh thành file `.ico` 256×256 có nền trong suốt để nhúng vào EXE. Ảnh vuông, độ phân giải từ 256×256 trở lên được khuyến nghị. Bấm Cancel để dùng icon mặc định.
-
-
-## Icon riêng cho bộ cài EXE của Add-in
-Khi nhấn **Tạo EXE cài đặt độc lập (kèm file .xlam)**, sau khi chọn nơi lưu bộ cài, ứng dụng sẽ hỏi ảnh PNG dùng làm biểu tượng của chính file Setup.exe. Chọn PNG hoặc bấm Cancel để dùng icon mặc định. Ảnh được căn giữa trên nền trong suốt và chuyển thành icon 256×256 trước khi nhúng vào EXE.
