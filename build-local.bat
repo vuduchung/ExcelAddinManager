@@ -30,23 +30,23 @@ echo [1/4] Kiem tra .NET SDK...
 dotnet --list-sdks
 echo.
 
-echo [2/4] Chon icon cho file EXE...
-echo Hop thoai se cho phep chon file .ico.
+echo [2/4] Chon anh PNG cho file EXE...
+echo Hop thoai se cho phep chon file .png; WIC se tu dong chuyen sang .ico.
 echo Neu bam Cancel, EXE se dung icon mac dinh.
 if exist "%~dp0select-icon.ps1" (
   for /f "usebackq delims=" %%I in (`powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "%~dp0select-icon.ps1"`) do set "ICON=%%I"
 ) else (
-  echo [INFO] Khong co select-icon.ps1, se dung icon mac dinh.
+  echo [INFO] Khong co bo chon PNG, se dung icon mac dinh.
 )
 if defined ICON (
   if exist "%ICON%" (
-    echo [INFO] Icon da chon: %ICON%
+    echo [INFO] PNG da chuyen thanh icon: %ICON%
   ) else (
     echo [WARNING] Khong tim thay file icon, se dung icon mac dinh.
     set "ICON="
   )
 ) else (
-  echo [INFO] Khong chon icon rieng.
+  echo [INFO] Khong chon PNG rieng.
 )
 echo.
 
