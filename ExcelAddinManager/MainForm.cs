@@ -59,7 +59,9 @@ public sealed class MainForm : Form
         _scope.Items.AddRange(["Tài khoản hiện tại", "Tất cả người dùng (cần quyền quản trị)"]);
         _scope.SelectedIndex = 0; _scope.Dock = DockStyle.Fill; form.Controls.Add(_scope, 1, 2);
         var add = MakeButton("Thêm vào Excel", true); add.Click += (_, _) => AddAddin(); form.Controls.Add(add, 2, 2);
-        var package = MakeButton("Tạo EXE cài đặt độc lập (kèm file .xlam)", false);\n        package.Dock = DockStyle.Fill; package.Click += (_, _) => CreateInstallerExe();\n        form.Controls.Add(package, 1, 3); form.SetColumnSpan(package, 2);
+        var package = MakeButton("Tạo EXE cài đặt độc lập (kèm file .xlam)", false);
+        package.Dock = DockStyle.Fill; package.Click += (_, _) => CreateInstallerExe();
+        form.Controls.Add(package, 1, 3); form.SetColumnSpan(package, 2);
         panel.Controls.Add(form); root.Controls.Add(panel, 0, 1);
 
         var listPanel = new GroupBox { Text = "Add-in đã quản lý", Dock = DockStyle.Fill, Padding = new Padding(10), ForeColor = Color.FromArgb(31, 55, 82) };
