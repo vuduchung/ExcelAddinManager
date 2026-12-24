@@ -38,3 +38,7 @@ File EXE nằm trong `ExcelAddinManager\bin\Release\net8.0-windows\win-x64\publi
 5. Khi hoàn tất, EXE nằm tại `ExcelAddinManager\bin\Release\net8.0-windows\win-x64\publish\ExcelAddinManager.exe`.
 
 Script sẽ tự restore và publish bản Windows x64 self-contained. Máy build cần kết nối Internet lần đầu để tải các gói NuGet. Nếu lỗi, giữ cửa sổ lại và gửi ảnh thông báo lỗi để xử lý.
+
+
+## Chọn icon cho EXE khi build
+Khi chạy `build-local.bat`, hộp thoại chọn file `.ico` sẽ xuất hiện. Chọn icon để gắn vào EXE; bấm Cancel để dùng icon mặc định. File `select-icon.ps1` hỗ trợ hộp thoại chọn icon.
