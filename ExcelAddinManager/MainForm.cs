@@ -31,7 +31,7 @@ public sealed class MainForm : Form
     {
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(24), ColumnCount = 1, RowCount = 4 };
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 205));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 253));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
         Controls.Add(root);
@@ -41,8 +41,8 @@ public sealed class MainForm : Form
         var subtitle = new Label { Text = "Cài đặt và quản lý Add-in Excel (.xlam) nhanh chóng", ForeColor = Color.DimGray, AutoSize = true, Location = new Point(2, 40) };
         header.Controls.Add(title); header.Controls.Add(subtitle); root.Controls.Add(header, 0, 0);
 
-        var panel = new GroupBox { Text = "Thêm Add-in mới", Dock = DockStyle.Fill, Padding = new Padding(14), ForeColor = Color.FromArgb(31, 55, 82) };
-        var form = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 3 };
+        var panel = new GroupBox { Text = "Thêm Add-in mới / Tạo bộ cài EXE", Dock = DockStyle.Fill, Padding = new Padding(14), ForeColor = Color.FromArgb(31, 55, 82) };
+        var form = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 4 };
         form.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 145));
         form.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         form.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
@@ -57,7 +57,7 @@ public sealed class MainForm : Form
         form.Controls.Add(MakeLabel("Phạm vi cài"), 0, 2);
         _scope.Items.AddRange(["Tài khoản hiện tại", "Tất cả người dùng (cần quyền quản trị)"]);
         _scope.SelectedIndex = 0; _scope.Dock = DockStyle.Fill; form.Controls.Add(_scope, 1, 2);
-        var add = MakeButton("Thêm vào Excel", true); add.Click += (_, _) => AddAddin(); form.Controls.Add(add, 2, 2);
+        var add = MakeButton("Thêm vào Excel", true); add.Click += (_, _) => AddAddin(); form.Controls.Add(add, 2, 2);\n        var package = MakeButton("Tạo EXE cài đặt độc lập (kèm file .xlam)", false);\n        package.Dock = DockStyle.Fill; package.Click += (_, _) => CreateInstallerExe();\n        form.Controls.Add(package, 1, 3); form.SetColumnSpan(package, 2);
         panel.Controls.Add(form); root.Controls.Add(panel, 0, 1);
 
         var listPanel = new GroupBox { Text = "Add-in đã quản lý", Dock = DockStyle.Fill, Padding = new Padding(10), ForeColor = Color.FromArgb(31, 55, 82) };
