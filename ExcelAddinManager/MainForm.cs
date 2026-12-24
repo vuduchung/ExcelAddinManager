@@ -49,6 +49,7 @@ public sealed class MainForm : Form
         form.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         form.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         form.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+        form.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         form.Controls.Add(MakeLabel("Tên hiển thị"), 0, 0);
         _name.Dock = DockStyle.Fill; form.Controls.Add(_name, 1, 0);
         form.Controls.Add(MakeLabel("File .xlam"), 0, 1);
@@ -57,7 +58,8 @@ public sealed class MainForm : Form
         form.Controls.Add(MakeLabel("Phạm vi cài"), 0, 2);
         _scope.Items.AddRange(["Tài khoản hiện tại", "Tất cả người dùng (cần quyền quản trị)"]);
         _scope.SelectedIndex = 0; _scope.Dock = DockStyle.Fill; form.Controls.Add(_scope, 1, 2);
-        var add = MakeButton("Thêm vào Excel", true); add.Click += (_, _) => AddAddin(); form.Controls.Add(add, 2, 2);\n        var package = MakeButton("Tạo EXE cài đặt độc lập (kèm file .xlam)", false);\n        package.Dock = DockStyle.Fill; package.Click += (_, _) => CreateInstallerExe();\n        form.Controls.Add(package, 1, 3); form.SetColumnSpan(package, 2);
+        var add = MakeButton("Thêm vào Excel", true); add.Click += (_, _) => AddAddin(); form.Controls.Add(add, 2, 2);
+        var package = MakeButton("Tạo EXE cài đặt độc lập (kèm file .xlam)", false);\n        package.Dock = DockStyle.Fill; package.Click += (_, _) => CreateInstallerExe();\n        form.Controls.Add(package, 1, 3); form.SetColumnSpan(package, 2);
         panel.Controls.Add(form); root.Controls.Add(panel, 0, 1);
 
         var listPanel = new GroupBox { Text = "Add-in đã quản lý", Dock = DockStyle.Fill, Padding = new Padding(10), ForeColor = Color.FromArgb(31, 55, 82) };
@@ -133,6 +135,39 @@ public sealed class MainForm : Form
         {
             _status.Text = "Có lỗi khi cài Add-in.";
             MessageBox.Show(this, "Không thể cài Add-in:\n" + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+
+    private void CreateInstallerExe()
+    {
+        if (!File.Exists(_path.Text) || !string.Equals(Path.GetExtension(_path.Text), ".xlam", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show(this, "Vui lòng chọn file .xlam hợp lệ trước.", "Thiếu file", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Lưu bộ cài Excel Add-in",
+            Filter = "Ứng dụng Windows (*.exe)|*.exe",
+            FileName = Path.GetFileNameWithoutExtension(_path.Text) + "-Setup.exe",
+            OverwritePrompt = true
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+        try
+        {
+            InstallerPackageService.Create(_path.Text, dialog.FileName);
+            _status.Text = "Đã tạo EXE cài đặt độc lập.";
+            MessageBox.Show(this,
+                "Đã tạo bộ cài EXE thành công:\n" + dialog.FileName +
+                "\n\nBạn chỉ cần chép file EXE này sang máy Windows khác và chạy. Máy đích cần cài Microsoft Excel desktop.",
+                "Tạo bộ cài thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "Không thể tạo bộ cài EXE:\n" + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
