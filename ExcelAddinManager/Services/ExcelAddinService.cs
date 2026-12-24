@@ -31,9 +31,12 @@ public sealed class ExcelAddinService
         if (excelType is null) throw new InvalidOperationException("Không tìm thấy Microsoft Excel trên máy này.");
 
         object excel = GetExcelInstance(excelType, out bool created);
+        string stage = "Kết nối Excel";
         try
         {
             dynamic app = excel;
+            app.DisplayAlerts = true;
+            stage = "Đọc danh sách Add-in trong Excel";
             dynamic addins = app.AddIns;
             dynamic? target = null;
             foreach (dynamic item in addins)
@@ -48,8 +51,7 @@ public sealed class ExcelAddinService
 
             if (target is null)
             {
-                // Excel exposes Add as an IDispatch method. Calling it through dynamic
-                // can incorrectly request the "Add" property on some Office builds.
+                stage = "Gọi Excel AddIns.Add với file: " + fullPath;
                 target = addins.GetType().InvokeMember(
                     "Add",
                     BindingFlags.InvokeMethod | BindingFlags.Public | BindingFlags.Instance,
@@ -58,8 +60,17 @@ public sealed class ExcelAddinService
                     new object[] { fullPath, false },
                     System.Globalization.CultureInfo.InvariantCulture);
             }
+
+            stage = "Kích hoạt Add-in trong Excel";
             target.Installed = true;
-            app.DisplayAlerts = true;
+        }
+        catch (Exception ex)
+        {
+            Exception root = ex.GetBaseException();
+            string detail = root.Message;
+            if (root is COMException com)
+                detail += $" (HRESULT: 0x{com.HResult:X8})";
+            throw new InvalidOperationException(stage + Environment.NewLine + detail, ex);
         }
         finally
         {
