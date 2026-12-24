@@ -46,3 +46,7 @@ Khi chạy `build-local.bat`, hộp thoại chọn file `.ico` sẽ xuất hiệ
 
 ## Dùng PNG làm icon EXE
 Khi chạy `build-local.bat`, chọn ảnh `.png`. Script sẽ tự chuyển ảnh thành file `.ico` 256×256 có nền trong suốt để nhúng vào EXE. Ảnh vuông, độ phân giải từ 256×256 trở lên được khuyến nghị. Bấm Cancel để dùng icon mặc định.
+
+
+## Icon riêng cho bộ cài EXE của Add-in
+Khi nhấn **Tạo EXE cài đặt độc lập (kèm file .xlam)**, sau khi chọn nơi lưu bộ cài, ứng dụng sẽ hỏi ảnh PNG dùng làm biểu tượng của chính file Setup.exe. Chọn PNG hoặc bấm Cancel để dùng icon mặc định. Ảnh được căn giữa trên nền trong suốt và chuyển thành icon 256×256 trước khi nhúng vào EXE.
