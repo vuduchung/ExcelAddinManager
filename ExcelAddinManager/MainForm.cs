@@ -158,9 +158,22 @@ public sealed class MainForm : Form
         };
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
 
+        string? pngIcon = null;
+        using (var iconDialog = new OpenFileDialog
+        {
+            Title = "Chọn ảnh PNG làm biểu tượng cho bộ cài EXE (không bắt buộc)",
+            Filter = "Ảnh PNG (*.png)|*.png",
+            CheckFileExists = true,
+            Multiselect = false
+        })
+        {
+            if (iconDialog.ShowDialog(this) == DialogResult.OK)
+                pngIcon = iconDialog.FileName;
+        }
+
         try
         {
-            InstallerPackageService.Create(_path.Text, dialog.FileName);
+            InstallerPackageService.Create(_path.Text, dialog.FileName, pngIcon);
             _status.Text = "Đã tạo EXE cài đặt độc lập.";
             MessageBox.Show(this,
                 "Đã tạo bộ cài EXE thành công:\n" + dialog.FileName +
