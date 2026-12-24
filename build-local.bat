@@ -5,6 +5,7 @@ title Excel Add-in Manager - Local Build
 cd /d "%~dp0"
 set "PROJECT=ExcelAddinManager\ExcelAddinManager.csproj"
 set "OUT=ExcelAddinManager\bin\Release\net8.0-windows\win-x64\publish"
+set "ICON="
 
 echo ==========================================
 echo   Excel Add-in Manager - Build Windows EXE
@@ -25,20 +26,48 @@ if errorlevel 1 (
   goto :failed
 )
 
-echo [1/3] Kiem tra .NET SDK...
+echo [1/4] Kiem tra .NET SDK...
 dotnet --list-sdks
 echo.
 
-echo [2/3] Restore packages...
+echo [2/4] Chon icon cho file EXE...
+echo Hop thoai se cho phep chon file .ico.
+echo Neu bam Cancel, EXE se dung icon mac dinh.
+if exist "%~dp0select-icon.ps1" (
+  for /f "usebackq delims=" %%I in (`powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "%~dp0select-icon.ps1"`) do set "ICON=%%I"
+) else (
+  echo [INFO] Khong co select-icon.ps1, se dung icon mac dinh.
+)
+if defined ICON (
+  if exist "%ICON%" (
+    echo [INFO] Icon da chon: %ICON%
+  ) else (
+    echo [WARNING] Khong tim thay file icon, se dung icon mac dinh.
+    set "ICON="
+  )
+) else (
+  echo [INFO] Khong chon icon rieng.
+)
+echo.
+
+echo [3/4] Restore packages...
 dotnet restore "%PROJECT%"
 if errorlevel 1 goto :failed
 
 echo.
-echo [3/3] Publish self-contained Windows x64 EXE...
-dotnet publish "%PROJECT%" -c Release -r win-x64 --self-contained true ^
-  -p:PublishSingleFile=true ^
-  -p:IncludeNativeLibrariesForSelfExtract=true ^
-  -p:EnableCompressionInSingleFile=true
+echo [4/4] Publish self-contained Windows x64 EXE...
+if defined ICON (
+  dotnet publish "%PROJECT%" -c Release -r win-x64 --self-contained true ^
+    -p:PublishSingleFile=true ^
+    -p:IncludeNativeLibrariesForSelfExtract=true ^
+    -p:EnableCompressionInSingleFile=true ^
+    -p:ApplicationIcon="%ICON%"
+) else (
+  dotnet publish "%PROJECT%" -c Release -r win-x64 --self-contained true ^
+    -p:PublishSingleFile=true ^
+    -p:IncludeNativeLibrariesForSelfExtract=true ^
+    -p:EnableCompressionInSingleFile=true
+)
 if errorlevel 1 goto :failed
 
 echo.
