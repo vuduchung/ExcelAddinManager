@@ -1,14 +1,14 @@
 using ExcelAddinManager.Services;
-using System.IO.Compression;
+using System.IO.Compression;\nusing System.Runtime.InteropServices;\nusing System.Drawing;\nusing System.Drawing.Imaging;
 
 namespace ExcelAddinManager;
 
 internal static class InstallerPackageService
 {
     private static readonly byte[] Magic = System.Text.Encoding.ASCII.GetBytes("XLAMPKG1");
-    private const int FooterSize = 16;
+    private const int FooterSize = 16;\n\n    private const int RtIcon = 3;\n    private const int RtGroupIcon = 14;
 
-    public static void Create(string sourceXlam, string outputExe)
+    public static void Create(string sourceXlam, string outputExe, string? pngIconPath = null)
     {
         if (!File.Exists(sourceXlam)) throw new FileNotFoundException("Không tìm thấy file .xlam.", sourceXlam);
         if (!string.Equals(Path.GetExtension(sourceXlam), ".xlam", StringComparison.OrdinalIgnoreCase))
@@ -56,6 +56,70 @@ internal static class InstallerPackageService
             TryDelete(tempExe);
         }
     }
+
+    private static void ApplyPngIcon(string exePath, string pngPath)
+    {
+        byte[] pngBytes;
+        using (var source = Image.FromFile(pngPath))
+        using (var bitmap = new Bitmap(256, 256, PixelFormat.Format32bppArgb))
+        using (var graphics = Graphics.FromImage(bitmap))
+        using (var memory = new MemoryStream())
+        {
+            graphics.Clear(Color.Transparent);
+            graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+            graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            double scale = Math.Min(256.0 / source.Width, 256.0 / source.Height);
+            int width = Math.Max(1, (int)Math.Round(source.Width * scale));
+            int height = Math.Max(1, (int)Math.Round(source.Height * scale));
+            graphics.DrawImage(source, (256 - width) / 2, (256 - height) / 2, width, height);
+            bitmap.Save(memory, ImageFormat.Png);
+            pngBytes = memory.ToArray();
+        }
+
+        // Windows ICO resource: one PNG-compressed 256x256 icon image.
+        byte[] group = new byte[20];
+        BitConverter.GetBytes((ushort)1).CopyTo(group, 2); // image type
+        BitConverter.GetBytes((ushort)1).CopyTo(group, 4); // image count
+        group[6] = 0; group[7] = 0; // 256x256
+        BitConverter.GetBytes((ushort)1).CopyTo(group, 10); // planes
+        BitConverter.GetBytes((ushort)32).CopyTo(group, 12); // bit depth
+        BitConverter.GetBytes((uint)pngBytes.Length).CopyTo(group, 14);
+        BitConverter.GetBytes((ushort)1).CopyTo(group, 18); // RT_ICON resource ID
+
+        IntPtr update = BeginUpdateResource(exePath, false);
+        if (update == IntPtr.Zero)
+            throw new InvalidOperationException("Không thể mở tài nguyên EXE để gắn icon. Win32: " + Marshal.GetLastWin32Error());
+
+        bool committed = false;
+        try
+        {
+            IntPtr id = new IntPtr(1);
+            if (!UpdateResource(update, new IntPtr(RtIcon), id, 0, pngBytes, (uint)pngBytes.Length))
+                throw new InvalidOperationException("Không thể ghi ảnh icon vào EXE. Win32: " + Marshal.GetLastWin32Error());
+            if (!UpdateResource(update, new IntPtr(RtGroupIcon), id, 0, group, (uint)group.Length))
+                throw new InvalidOperationException("Không thể cập nhật nhóm icon trong EXE. Win32: " + Marshal.GetLastWin32Error());
+            if (!EndUpdateResource(update, false))
+                throw new InvalidOperationException("Không thể lưu icon vào EXE. Win32: " + Marshal.GetLastWin32Error());
+            committed = true;
+        }
+        finally
+        {
+            if (!committed)
+                EndUpdateResource(update, true);
+        }
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern IntPtr BeginUpdateResource(string fileName, bool deleteExistingResources);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool UpdateResource(IntPtr update, IntPtr type, IntPtr name, ushort language, byte[] data, uint dataSize);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool EndUpdateResource(IntPtr update, bool discard);
 
     public static bool TryInstallEmbeddedPackage()
     {
