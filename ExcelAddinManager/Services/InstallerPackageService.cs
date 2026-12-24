@@ -41,7 +41,8 @@ internal static class InstallerPackageService
 
     public static bool TryInstallEmbeddedPackage()
     {
-        string exe = Environment.ProcessPath ?? return false;
+        string? exe = Environment.ProcessPath;
+        if (string.IsNullOrWhiteSpace(exe)) return false;
         using var file = new FileStream(exe, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (file.Length < FooterSize) return false;
 
