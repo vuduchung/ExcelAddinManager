@@ -7,13 +7,13 @@
 - Sao chép vào thư mục quản lý riêng.
 - Đăng ký/kích hoạt thông qua Excel COM Automation.
 - Bật/tắt và gỡ Add-in.
-- Lưu danh sách Add-in theo tài khoản Windows.
+- Lưu danh sách Add-in theo tài khoản Windows.\n- Đóng gói file `.xlam` thành một EXE cài đặt độc lập; EXE tự giải nén Add-in vào `%APPDATA%\\Microsoft\\AddIns` và đăng ký/kích hoạt trong Excel.
 
 ## Phạm vi cài đặt
 - Tài khoản hiện tại: lưu trong `%LOCALAPPDATA%\ExcelAddinManager\Addins`.
 - Tất cả người dùng: lưu file dùng chung trong `%PROGRAMDATA%\ExcelAddinManager\Addins`. Cần quyền quản trị để ghi vào thư mục này. Mỗi tài khoản Windows vẫn phải có trạng thái đăng ký Excel riêng.
 
-## Yêu cầu
+## Tạo EXE cài đặt độc lập\n1. Mở Excel Add-in Manager trên máy tạo bộ cài.\n2. Chọn file `.xlam`.\n3. Nhấn **Tạo EXE cài đặt độc lập (kèm file .xlam)** và chọn nơi lưu.\n4. Chép duy nhất file `*-Setup.exe` sang máy Windows đích và chạy.\n5. Bộ cài chép Add-in vào `%APPDATA%\\Microsoft\\AddIns`, sau đó dùng Excel COM để đăng ký và kích hoạt.\n\nBộ cài không cần .NET trên máy đích vì EXE nền được publish self-contained. Máy đích vẫn cần Microsoft Excel desktop. Macro có thể cần được cho phép theo chính sách Trust Center của Excel.\n\n## Yêu cầu
 - Windows 10/11.
 - Microsoft Excel desktop đã cài đặt.
 - Excel hỗ trợ COM Automation.
