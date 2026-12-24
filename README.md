@@ -41,4 +41,8 @@ Script sẽ tự restore và publish bản Windows x64 self-contained. Máy buil
 
 
 ## Chọn icon cho EXE khi build
-Khi chạy `build-local.bat`, hộp thoại chọn file `.ico` sẽ xuất hiện. Chọn icon để gắn vào EXE; bấm Cancel để dùng icon mặc định. File `select-icon.ps1` hỗ trợ hộp thoại chọn icon.
+Khi chạy `build-local.bat`, hộp thoại chọn file `.ico` sẽ xuất hiện. Chọn ảnh PNG để gắn vào EXE; ảnh được thu phóng vừa khung vuông 256×256, giữ nền trong suốt và tự chuyển thành ICO. Bấm Cancel để dùng icon mặc định.
+
+
+## Dùng PNG làm icon EXE
+Khi chạy `build-local.bat`, chọn ảnh `.png`. Script sẽ tự chuyển ảnh thành file `.ico` 256×256 có nền trong suốt để nhúng vào EXE. Ảnh vuông, độ phân giải từ 256×256 trở lên được khuyến nghị. Bấm Cancel để dùng icon mặc định.
