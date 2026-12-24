@@ -27,3 +27,14 @@ File EXE nằm trong `ExcelAddinManager\bin\Release\net8.0-windows\win-x64\publi
 
 ## Lưu ý
 Đây là bản MVP ban đầu. Excel COM Automation yêu cầu Excel desktop được cài trên máy. Add-in cần được tin cậy trong Trust Center nếu Excel chặn macro.
+
+
+## Build trực tiếp trên Windows (không dùng GitHub Actions)
+
+1. Cài **.NET 8 SDK** (không chỉ .NET Runtime): https://dotnet.microsoft.com/download/dotnet/8.0
+2. Tải mã nguồn từ nút **Code → Download ZIP** hoặc clone repository.
+3. Giải nén toàn bộ thư mục.
+4. Nhấp đúp `build-local.bat`.
+5. Khi hoàn tất, EXE nằm tại `ExcelAddinManager\bin\Release\net8.0-windows\win-x64\publish\ExcelAddinManager.exe`.
+
+Script sẽ tự restore và publish bản Windows x64 self-contained. Máy build cần kết nối Internet lần đầu để tải các gói NuGet. Nếu lỗi, giữ cửa sổ lại và gửi ảnh thông báo lỗi để xử lý.
