@@ -193,8 +193,8 @@ internal static class InstallerPackageService
 
         new ExcelAddinService().Register(destination);
         MessageBox.Show(
-            "Đã chép file Add-in vào:\\n" + destination +
-            "\\n\\nĐã gửi yêu cầu đăng ký/kích hoạt trong Excel.",
+            "Đã chép file Add-in vào:\n" + destination +
+            "\n\nĐã gửi yêu cầu đăng ký/kích hoạt trong Excel.",
             "Cài đặt Excel Add-in",
             MessageBoxButtons.OK,
             MessageBoxIcon.Information);
