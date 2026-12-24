@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.InteropServices;
 
 namespace ExcelAddinManager.Services;
@@ -45,7 +46,18 @@ public sealed class ExcelAddinService
                 catch { }
             }
 
-            if (target is null) target = addins.Add(fullPath, false);
+            if (target is null)
+            {
+                // Excel exposes Add as an IDispatch method. Calling it through dynamic
+                // can incorrectly request the "Add" property on some Office builds.
+                target = addins.GetType().InvokeMember(
+                    "Add",
+                    BindingFlags.InvokeMethod | BindingFlags.Public | BindingFlags.Instance,
+                    null,
+                    addins,
+                    new object[] { fullPath, false },
+                    System.Globalization.CultureInfo.InvariantCulture);
+            }
             target.Installed = true;
             app.DisplayAlerts = true;
         }
