@@ -1,12 +1,18 @@
 using ExcelAddinManager.Services;
-using System.IO.Compression;\nusing System.Runtime.InteropServices;\nusing System.Drawing;\nusing System.Drawing.Imaging;
+using System.IO.Compression;
+using System.Runtime.InteropServices;
+using System.Drawing;
+using System.Drawing.Imaging;
 
 namespace ExcelAddinManager;
 
 internal static class InstallerPackageService
 {
     private static readonly byte[] Magic = System.Text.Encoding.ASCII.GetBytes("XLAMPKG1");
-    private const int FooterSize = 16;\n\n    private const int RtIcon = 3;\n    private const int RtGroupIcon = 14;
+    private const int FooterSize = 16;
+
+    private const int RtIcon = 3;
+    private const int RtGroupIcon = 14;
 
     public static void Create(string sourceXlam, string outputExe, string? pngIconPath = null)
     {
@@ -36,6 +42,13 @@ internal static class InstallerPackageService
             Directory.CreateDirectory(outputDirectory);
 
             File.Copy(stub, tempExe, true);
+            if (!string.IsNullOrWhiteSpace(pngIconPath))
+            {
+                if (!File.Exists(pngIconPath) || !string.Equals(Path.GetExtension(pngIconPath), ".png", StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("Ảnh biểu tượng phải là file PNG hợp lệ.");
+                ApplyPngIcon(tempExe, pngIconPath);
+            }
+
             using (var output = new FileStream(tempExe, FileMode.Append, FileAccess.Write, FileShare.None))
             using (var input = new FileStream(tempZip, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
@@ -180,8 +193,11 @@ internal static class InstallerPackageService
 
         new ExcelAddinService().Register(destination);
         MessageBox.Show(
-            "Đã chép file Add-in vào:\n" + destination +
-            "\n\nĐã gửi yêu cầu đăng ký/kích hoạt trong Excel.",
+            "Đã chép file Add-in vào:
+" + destination +
+            "
+
+Đã gửi yêu cầu đăng ký/kích hoạt trong Excel.",
             "Cài đặt Excel Add-in",
             MessageBoxButtons.OK,
             MessageBoxIcon.Information);
